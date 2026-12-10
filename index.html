@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuliner Lampung 3D — Ensiklopedia 15 Sajian Khas &amp; Oleh-Oleh Lampung</title>
+  <meta name="description" content="Eksplorasi 3D interaktif 15 kuliner khas dan oleh-oleh Lampung dengan Three.js WebGL, Chart.js, Tailwind CSS, pencocok selera, dan perencana belanja." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+          },
+          colors: {
+            botanic: {
+              950: '#131714',
+              900: '#181D19',
+              850: '#1F2621',
+              800: '#2A332C',
+            },
+            brass: {
+              200: '#ECE2CC',
+              300: '#DFCAA4',
+              400: '#C9A86C',
+              500: '#A68347',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+</head>
+<body class="antialiased selection:bg-brass-300 selection:text-botanic-950 transition-colors duration-200 overflow-x-hidden">
+
+  <!-- Architectural Hairline Top Bar -->
+  <header class="sticky top-0 z-40 bg-[#EDE8DE]/92 dark:bg-[#151A16]/92 backdrop-blur-md border-b border-stone-400/35 dark:border-[#2A332C]">
+    <div class="max-w-6xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between gap-4">
+      <a href="#beranda" class="inline-flex items-center gap-2.5 group">
+        <svg viewBox="0 0 120 56" class="w-9 h-5 sm:w-10 sm:h-5 text-brass-500 dark:text-brass-400 shrink-0" fill="none" aria-hidden="true">
+          <path d="M6 46 L16 22 L26 32 L34 15 L42 28 L49 10 L55 24 L60 4 L65 24 L71 10 L78 28 L86 15 L94 32 L104 22 L114 46 Q88 53 60 43 Q32 53 6 46 Z"
+                fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="60" cy="31" r="2.6" fill="currentColor"/>
+          <circle cx="44" cy="36" r="1.8" fill="currentColor"/>
+          <circle cx="76" cy="36" r="1.8" fill="currentColor"/>
+        </svg>
+        <span class="font-editorial text-xl sm:text-2xl font-semibold tracking-wide text-stone-900 dark:text-[#F4EFE4] group-hover:text-brass-500 dark:group-hover:text-brass-300 transition-colors">Kuliner Lampung</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-[13px] tracking-wide text-stone-600 dark:text-stone-400">
+        <a href="#kuis" class="hover:text-stone-950 dark:hover:text-[#F4EFE4] transition-colors">Pilih Selera</a>
+        <a href="#arsip" class="hover:text-stone-950 dark:hover:text-[#F4EFE4] transition-colors">15 Sajian</a>
+        <a href="#rencana" class="hover:text-stone-950 dark:hover:text-[#F4EFE4] transition-colors">Rencana Belanja</a>
+      </nav>
+
+      <div class="flex items-center gap-5 text-xs">
+        <span aria-label="Waktu Bandar Lampung" class="tabular-nums tracking-wider text-stone-600 dark:text-stone-400 select-none">
+          <span id="liveClock" class="text-stone-900 dark:text-[#EFEAE0] font-medium">--:--:--</span>
+          <span class="ml-1 text-[10px] text-brass-500 dark:text-brass-400">WIB</span>
+        </span>
+
+        <button id="mobileMenuBtn" type="button" aria-label="Buka menu"
+          class="md:hidden text-stone-700 dark:text-stone-300">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="hidden md:hidden border-t border-stone-400/35 dark:border-[#2A332C] bg-[#EDE8DE] dark:bg-[#151A16] px-6 py-4 space-y-2 text-sm">
+      <a href="#kuis" class="mobile-nav-link block py-1.5 text-stone-700 dark:text-stone-300">Pilih Selera</a>
+      <a href="#arsip" class="mobile-nav-link block py-1.5 text-stone-700 dark:text-stone-300">15 Sajian</a>
+      <a href="#rencana" class="mobile-nav-link block py-1.5 text-stone-700 dark:text-stone-300">Rencana Belanja</a>
+    </div>
+  </header>
+
+  <!-- 1. Hero Masthead + Interactive 3D WebGL & 3D Orbital Coverflow Stage -->
+  <section id="beranda" class="relative overflow-hidden border-b border-stone-400/35 dark:border-[#2A332C]">
+    <canvas id="hero3dCanvas" aria-hidden="true"></canvas>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-6 sm:px-10 pt-10 pb-14 sm:pt-14 sm:pb-16 space-y-7">
+      <div class="pt-1">
+        <h1 class="font-editorial text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.03] text-stone-900 dark:text-[#F5F0E6]">
+          Jejak Rasa <span class="italic font-medium text-brass-500 dark:text-brass-300">Lampung</span>
+        </h1>
+      </div>
+
+      <!-- 3D Orbital Coverflow Stage -->
+      <div class="space-y-4">
+        <div class="stage-3d-wrapper">
+          <div id="stage3dTrack" class="stage-3d-track"></div>
+
+          <button id="stagePrevBtn" type="button" aria-label="Sajian sebelumnya"
+            class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-40 w-10 h-10 bg-[#151A16]/75 hover:bg-[#151A16] border border-brass-400/40 text-[#F4EFE4] flex items-center justify-center transition-colors">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <button id="stageNextBtn" type="button" aria-label="Sajian berikutnya"
+            class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-40 w-10 h-10 bg-[#151A16]/75 hover:bg-[#151A16] border border-brass-400/40 text-[#F4EFE4] flex items-center justify-center transition-colors">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- 15-Dish Quick Index Strip -->
+        <div id="stageStrip" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-6xl mx-auto px-6 sm:px-10">
+
+    <!-- 2. Interactive 3D Flavor Crystal (Three.js) + 2D Radar (Chart.js) -->
+    <section id="peta-rasa" class="py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-6 space-y-6">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-brass-500 dark:text-brass-400 font-medium">Laboratorium Sensori 3D</p>
+            <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-[#F5F0E6] mt-1">Kristal Cita Rasa Lampung</h2>
+            <p class="text-sm text-stone-600 dark:text-stone-400 mt-1.5 leading-relaxed">
+              Setiap sajian membentuk geometri kristal 3D tersendiri berdasarkan keseimbangan pedas, gurih, asam segar, manis legit, dan aroma rempahnya.
+            </p>
+          </div>
+
+          <div id="flavorTabs" class="flex flex-wrap gap-1.5"></div>
+
+          <div class="border-t border-stone-400/35 dark:border-[#2A332C] pt-5 space-y-3">
+            <h3 id="flavorDishName" class="font-editorial text-2xl font-semibold text-stone-900 dark:text-[#F5F0E6]">Seruit Lampung</h3>
+            <p id="flavorDishDesc" class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed"></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-xs">
+              <div>
+                <span class="uppercase tracking-wider text-stone-500 block">Asal &amp; Konteks</span>
+                <span id="flavorOrigin" class="text-stone-900 dark:text-[#EFEAE0] font-medium mt-0.5 block"></span>
+              </div>
+              <div>
+                <span class="uppercase tracking-wider text-stone-500 block">Pasangan Sajian</span>
+                <span id="flavorPairing" class="text-stone-900 dark:text-[#EFEAE0] font-medium mt-0.5 block"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-stone-200/45 dark:bg-[#1B211D] border border-stone-400/35 dark:border-[#2A332C] p-6 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span id="flavorNotes" class="text-xs font-medium text-brass-500 dark:text-brass-300 block"></span>
+              <span id="flavorModeHint" class="text-[11px] text-stone-500 dark:text-stone-400">Seret kristal untuk memutar 360°</span>
+            </div>
+          </div>
+
+          <div id="flavor3dPanel" class="relative h-72 w-full bg-[#131714]/35 dark:bg-[#121613] border border-stone-400/25 dark:border-[#252D27]">
+            <canvas id="crystal3dCanvas"></canvas>
+          </div>
+
+          <div id="flavor2dPanel" class="hidden relative h-72 w-full">
+            <canvas id="flavorRadarCanvas"></canvas>
+          </div>
+
+          <div id="flavorBars" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-2 border-t border-stone-400/30 dark:border-[#2A332C]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Taste Recommendation Matcher -->
+    <section id="kuis" class="py-14 border-t border-stone-400/35 dark:border-[#2A332C]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-stone-200/45 dark:bg-[#1B211D] border border-stone-400/35 dark:border-[#2A332C] p-6 sm:p-9">
+        <div class="lg:col-span-7 space-y-5">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-brass-500 dark:text-brass-400 font-medium">Pencocok Selera · 15 Kuliner</p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900 dark:text-[#F5F0E6] mt-1">Bingung Mulai dari Mana?</h2>
+          </div>
+
+          <div class="space-y-4 text-xs">
+            <div class="space-y-2">
+              <p class="text-stone-500 dark:text-stone-400 uppercase tracking-wider">1. Sedang mencari kategori apa?</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-qgroup="type" data-qval="berat" class="quiz-opt px-3.5 py-2 border transition-colors">Hidangan Utama</button>
+                <button type="button" data-qgroup="type" data-qval="tradisional" class="quiz-opt px-3.5 py-2 border transition-colors">Tradisional &amp; Kudapan</button>
+                <button type="button" data-qgroup="type" data-qval="oleh-oleh" class="quiz-opt px-3.5 py-2 border transition-colors">Oleh-Oleh &amp; Kopi</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-stone-500 dark:text-stone-400 uppercase tracking-wider">2. Karakter rasa favorit?</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-qgroup="taste" data-qval="pedas" class="quiz-opt px-3.5 py-2 border transition-colors">Pedas &amp; Asam Segar</button>
+                <button type="button" data-qgroup="taste" data-qval="manis" class="quiz-opt px-3.5 py-2 border transition-colors">Manis, Renyah &amp; Legit</button>
+                <button type="button" data-qgroup="taste" data-qval="aroma" class="quiz-opt px-3.5 py-2 border transition-colors">Gurih Santan, Kopi &amp; Rempah</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-stone-500 dark:text-stone-400 uppercase tracking-wider">3. Suasana menikmati?</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-qgroup="context" data-qval="ramai" class="quiz-opt px-3.5 py-2 border transition-colors">Makan / Bagi Ramai-Ramai</button>
+                <button type="button" data-qgroup="context" data-qval="sendiri" class="quiz-opt px-3.5 py-2 border transition-colors">Porsi Santai / Pribadi</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-stone-400/35 dark:border-[#2D362F] pt-6 lg:pt-0 lg:pl-8 space-y-4">
+          <div class="flex items-center justify-between text-xs">
+            <span class="uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">Rekomendasi Paling Cocok</span>
+            <span id="quizMatchPct" class="font-semibold text-brass-500 dark:text-brass-300">98% Cocok</span>
+          </div>
+          <div class="tilt-3d aspect-[16/10] w-full overflow-hidden border border-stone-400/30 dark:border-[#2A332C]">
+            <img id="quizImg" src="assets/seruit.jpg" alt="" class="w-full h-full object-cover" />
+          </div>
+          <div>
+            <h3 id="quizTitle" class="font-editorial text-2xl font-semibold text-stone-900 dark:text-[#F5F0E6]">Seruit Lampung</h3>
+            <p id="quizMeta" class="text-xs text-stone-500 dark:text-stone-400 mt-1"></p>
+          </div>
+          <div class="flex items-center gap-3 pt-1">
+            <button id="quizDetailBtn" type="button"
+              class="px-4 py-2 bg-stone-900 hover:bg-stone-800 dark:bg-[#F4EFE4] dark:hover:bg-brass-200 text-stone-50 dark:text-botanic-950 text-xs font-semibold transition-colors">
+              Lihat Tempat &amp; Detail
+            </button>
+            <button id="quizAddBtn" type="button"
+              class="px-3.5 py-2 border border-stone-400/50 dark:border-[#343F37] text-xs font-medium text-stone-800 dark:text-stone-200 hover:border-brass-400 transition-colors">
+              + Daftar
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Editorial Index: Semua 15 Kuliner Khas Lampung -->
+    <section id="arsip" class="py-14 border-t border-stone-400/35 dark:border-[#2A332C] space-y-7">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-brass-500 dark:text-brass-400 font-medium">Ensiklopedia Lengkap</p>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-[#F5F0E6] mt-1">15 Kuliner &amp; Oleh-Oleh Khas Lampung</h2>
+          <p id="catalogCountLabel" class="text-xs text-stone-500 dark:text-stone-400 mt-1">Menampilkan 15 dari 15 kuliner khas Lampung</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="foodSearch" type="text" placeholder="Cari sajian, daerah, tempat..."
+              class="w-full sm:w-56 pl-6 pr-2 py-1.5 bg-transparent border-b border-stone-400/60 dark:border-[#343F37] text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-brass-400 transition-colors" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 text-xs">
+            <button type="button" data-filter="all" class="food-filter pb-1 border-b-2 border-brass-400 text-stone-900 dark:text-[#F5F0E6] font-semibold transition-colors">Semua</button>
+            <button type="button" data-filter="berat" class="food-filter pb-1 border-b-2 border-transparent text-stone-500 dark:text-stone-400 transition-colors">Hidangan Utama</button>
+            <button type="button" data-filter="tradisional" class="food-filter pb-1 border-b-2 border-transparent text-stone-500 dark:text-stone-400 transition-colors">Tradisional &amp; Kudapan</button>
+            <button type="button" data-filter="oleh-oleh" class="food-filter pb-1 border-b-2 border-transparent text-stone-500 dark:text-stone-400 transition-colors">Oleh-Oleh</button>
+            <button type="button" data-filter="favorit" class="food-filter pb-1 border-b-2 border-transparent text-stone-500 dark:text-stone-400 transition-colors">
+              Tersimpan (<span id="favCountBadge">0</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="catalogRows" class="divide-y divide-stone-400/35 dark:divide-[#2A332C] border-y border-stone-400/35 dark:border-[#2A332C]"></div>
+
+      <div id="foodEmpty" class="hidden py-14 text-center space-y-3">
+        <p class="text-sm text-stone-500 dark:text-stone-400">Tidak ada sajian yang sesuai pencarian.</p>
+        <button id="resetFilterBtn" type="button"
+          class="text-xs font-semibold underline underline-offset-4 decoration-brass-400 text-stone-900 dark:text-[#F4EFE4]">
+          Tampilkan Semua 15 Sajian
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. Architectural Ledger: Rencana Belanja & Patungan -->
+    <section id="rencana" class="py-16 border-t border-stone-400/35 dark:border-[#2A332C]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div class="lg:col-span-7 space-y-6 no-print">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-brass-500 dark:text-brass-400 font-medium">Rencana Belanja</p>
+            <h2 class="font-editorial text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-[#F5F0E6] mt-1">Hitung Estimasi &amp; Patungan</h2>
+            <p class="text-sm text-stone-600 dark:text-stone-400 mt-1.5">Atur jumlah porsi atau kemasan dari 15 sajian khas Lampung untuk memperkirakan total biaya dan cetak daftar belanja.</p>
+          </div>
+
+          <div id="plannerItems" class="max-h-[480px] overflow-y-auto pr-2 divide-y divide-stone-400/30 dark:divide-[#2A332C] border-y border-stone-400/30 dark:border-[#2A332C]"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-stone-200/55 dark:bg-[#1B211D] border border-stone-400/35 dark:border-[#2D362F] p-6 sm:p-7 space-y-5 lg:sticky lg:top-24">
+          <div class="flex items-baseline justify-between pb-3 border-b border-stone-400/35 dark:border-[#2D362F]">
+            <div>
+              <h3 class="font-editorial text-2xl font-semibold text-stone-900 dark:text-[#F5F0E6]">Ringkasan Belanja</h3>
+              <p id="plannerCountLabel" class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">0 item dipilih</p>
+            </div>
+            <button id="resetCartBtn" type="button" class="no-print text-xs text-stone-500 hover:text-rose-500 dark:text-stone-400 dark:hover:text-rose-400 transition-colors">
+              Kosongkan
+            </button>
+          </div>
+
+          <div id="plannerBreakdown" class="space-y-2.5 text-sm text-stone-700 dark:text-stone-300 min-h-[68px]">
+            <p class="text-xs text-stone-500 dark:text-stone-400">Tambahkan item lewat tombol + di sebelah kiri untuk melihat rincian.</p>
+          </div>
+
+          <div class="no-print pt-4 border-t border-stone-400/35 dark:border-[#2D362F] flex items-center justify-between gap-3">
+            <label for="splitPeople" class="text-xs text-stone-600 dark:text-stone-400">Patungan (Orang)</label>
+            <div class="inline-flex items-center border border-stone-400/50 dark:border-[#37423A]">
+              <button id="splitMinus" type="button" aria-label="Kurangi orang"
+                class="w-8 h-8 text-stone-700 dark:text-stone-200 hover:bg-stone-300/60 dark:hover:bg-[#262E28]">−</button>
+              <input id="splitPeople" type="number" min="1" max="50" step="1" value="2"
+                class="w-11 h-8 text-center bg-transparent text-xs font-semibold tabular-nums text-stone-900 dark:text-stone-100 focus:outline-none" />
+              <button id="splitPlus" type="button" aria-label="Tambah orang"
+                class="w-8 h-8 text-stone-700 dark:text-stone-200 hover:bg-stone-300/60 dark:hover:bg-[#262E28]">+</button>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-stone-400/35 dark:border-[#2D362F] space-y-1">
+            <div class="flex items-baseline justify-between">
+              <span class="text-xs uppercase tracking-wider text-stone-500 dark:text-stone-400">Estimasi Total</span>
+              <span id="plannerTotal" class="font-editorial text-3xl font-semibold tabular-nums text-stone-900 dark:text-[#F5F0E6]">Rp0</span>
+            </div>
+            <div class="flex items-baseline justify-between text-xs text-stone-500 dark:text-stone-400">
+              <span>Per orang</span>
+              <span id="plannerPerPerson" class="font-medium tabular-nums text-brass-500 dark:text-brass-300">Rp0 / orang</span>
+            </div>
+          </div>
+
+          <div class="no-print grid grid-cols-2 gap-2.5">
+            <button id="copyPlannerBtn" type="button"
+              class="py-3 px-3 bg-stone-900 hover:bg-stone-800 dark:bg-[#F4EFE4] dark:hover:bg-brass-200 text-stone-50 dark:text-botanic-950 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors">
+              Salin Daftar
+            </button>
+            <button id="printPlanBtn" type="button"
+              class="py-3 px-3 border border-stone-400/60 dark:border-[#37423A] text-stone-800 dark:text-stone-200 hover:border-brass-400 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors">
+              Unduh PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Panduan Lokal -->
+    <section id="catatan" class="py-14 border-t border-stone-400/35 dark:border-[#2A332C]">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="space-y-2">
+          <p class="text-[11px] uppercase tracking-[0.2em] text-brass-500 dark:text-brass-400">01 · Tradisi</p>
+          <h3 class="font-editorial text-2xl font-semibold text-stone-900 dark:text-[#F5F0E6]">Nyeruit &amp; Adat</h3>
+          <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">Seruit, Gulai Taboh, dan Sekubal menjadi simbol kebersamaan masyarakat Lampung—paling tepat dinikmati bersama di satu meja.</p>
+        </div>
+        <div class="space-y-2">
+          <p class="text-[11px] uppercase tracking-[0.2em] text-brass-500 dark:text-brass-400">02 · Oleh-Oleh</p>
+          <h3 class="font-editorial text-2xl font-semibold text-stone-900 dark:text-[#F5F0E6]">Kemasan Perjalanan</h3>
+          <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">Pilih Engkak Ketan atau Lapis Legit vakum (tahan hingga 12 hari), Keripik Pisang Gang PU, Kemplang, dan Kopi Robusta untuk dibawa ke luar kota.</p>
+        </div>
+        <div class="space-y-2">
+          <p class="text-[11px] uppercase tracking-[0.2em] text-brass-500 dark:text-brass-400">03 · Sebaran Wilayah</p>
+          <h3 class="font-editorial text-2xl font-semibold text-stone-900 dark:text-[#F5F0E6]">Pesisir hingga Dataran Tinggi</h3>
+          <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">Dari Sate Ikan Tuhuk di Krui, Kopi Robusta &amp; Umbu di Lampung Barat, hingga sentra Seruit Rajabasa dan Keripik Gang PU di Bandar Lampung.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Colophon Footer -->
+  <footer class="border-t border-stone-400/35 dark:border-[#2A332C] py-8 mt-4">
+    <div class="max-w-6xl mx-auto px-6 sm:px-10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400">
+      <div class="inline-flex items-center gap-2.5">
+        <svg viewBox="0 0 120 56" class="w-9 h-5 sm:w-10 sm:h-5 text-brass-500 dark:text-brass-400 shrink-0" fill="none" aria-hidden="true">
+          <path d="M6 46 L16 22 L26 32 L34 15 L42 28 L49 10 L55 24 L60 4 L65 24 L71 10 L78 28 L86 15 L94 32 L104 22 L114 46 Q88 53 60 43 Q32 53 6 46 Z"
+                fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="60" cy="31" r="2.6" fill="currentColor"/>
+          <circle cx="44" cy="36" r="1.8" fill="currentColor"/>
+          <circle cx="76" cy="36" r="1.8" fill="currentColor"/>
+        </svg>
+        <p>&copy; <span id="currentYear">2026</span> Kuliner Lampung · <span class="text-stone-800 dark:text-brass-300 font-medium">Eric Prasetiyo</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Editorial Detail Modal -->
+  <div id="foodModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-stone-400/35 dark:border-[#2F3931] bg-[#EDE8DE] dark:bg-[#181D19] shadow-2xl">
+      <div class="relative aspect-[16/9] w-full bg-botanic-950">
+        <img id="modalImg" src="assets/seruit.jpg" alt="" class="w-full h-full object-cover" />
+        <button id="closeModalBtn" type="button" aria-label="Tutup detail"
+          class="absolute top-4 right-4 w-9 h-9 bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <div class="space-y-2">
+          <p id="modalCategory" class="text-[11px] uppercase tracking-[0.2em] text-brass-500 dark:text-brass-400 font-medium"></p>
+          <h3 id="modalTitle" class="font-editorial text-3xl font-semibold text-stone-900 dark:text-[#F5F0E6]"></h3>
+          <p id="modalDesc" class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed pt-1"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-y border-stone-400/35 dark:border-[#2A332C] py-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400">Kisaran Harga</p>
+            <p id="modalPrice" class="font-semibold text-stone-900 dark:text-[#F5F0E6] mt-0.5"></p>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400">Daya Tahan</p>
+            <p id="modalShelf" class="font-semibold text-stone-900 dark:text-[#F5F0E6] mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <p class="text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400">Rekomendasi Tempat Populer</p>
+          <ul id="modalSpots" class="space-y-1.5 text-sm text-stone-700 dark:text-stone-300"></ul>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button id="modalAddCartBtn" type="button"
+            class="px-5 py-2.5 bg-stone-900 hover:bg-stone-800 dark:bg-[#F4EFE4] dark:hover:bg-brass-200 text-stone-50 dark:text-botanic-950 text-xs font-semibold uppercase tracking-[0.12em] transition-colors">
+            + Tambah ke Daftar
+          </button>
+          <a id="modalMapsLink" href="#" target="_blank" rel="noopener noreferrer"
+            class="px-4 py-2.5 border border-stone-400/60 dark:border-[#343F37] text-xs font-medium text-stone-800 dark:text-stone-200 hover:border-brass-400 transition-colors inline-flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+            <span>Cari di Maps</span>
+          </a>
+          <button id="modalFavBtn" type="button"
+            class="px-4 py-2.5 border border-stone-400/60 dark:border-[#343F37] text-xs font-medium text-stone-800 dark:text-stone-200 hover:border-brass-400 transition-colors">
+            <span id="modalFavText">Simpan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Asisten AI Kuliner Lampung (Floating Architectural Drawer) -->
+  <div class="no-print fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <div id="aiDrawer" class="hidden flex-col w-[min(92vw,390px)] h-[500px] max-h-[78vh] bg-[#181D19] border border-brass-400/45 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 bg-[#131714] border-b border-[#2A332C] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 bg-brass-400/15 border border-brass-400/45 text-brass-300 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          </span>
+          <div>
+            <h3 class="font-editorial text-lg font-semibold text-[#F5F0E6] leading-none">Asisten AI Kuliner</h3>
+            <p class="text-[10px] uppercase tracking-[0.14em] text-brass-400 mt-1">Pemandu 15 Sajian &amp; Budget</p>
+          </div>
+        </div>
+        <button id="aiCloseBtn" type="button" aria-label="Tutup Asisten AI"
+          class="w-7 h-7 text-stone-400 hover:text-[#F4EFE4] flex items-center justify-center transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="aiMessages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+        <div class="max-w-[94%] px-3.5 py-3 bg-[#1F2621] border border-[#2D3730] text-xs sm:text-[13px] text-stone-200 leading-relaxed">
+          Halo! Tanyakan apa saja soal <strong class="text-[#F5F0E6]">15 kuliner khas Lampung</strong>—misalnya rekomendasi pedas, oleh-oleh tahan lama, perbandingan menu, atau susun paket sesuai budget.
+        </div>
+      </div>
+
+      <div class="px-3.5 py-2 border-t border-[#2A332C] bg-[#151A16] flex items-center gap-1.5 overflow-x-auto">
+        <button type="button" data-prompt="Oleh-oleh tahan lama ke luar kota" class="ai-chip shrink-0 px-2.5 py-1 border border-[#323D35] text-[10px] text-stone-300 hover:border-brass-400 hover:text-brass-200 transition-colors">Oleh-oleh awet</button>
+        <button type="button" data-prompt="Makanan pedas dan berkuah segar" class="ai-chip shrink-0 px-2.5 py-1 border border-[#323D35] text-[10px] text-stone-300 hover:border-brass-400 hover:text-brass-200 transition-colors">Pedas &amp; berkuah</button>
+        <button type="button" data-prompt="Buatkan paket kuliner budget 150rb untuk 3 orang" class="ai-chip shrink-0 px-2.5 py-1 border border-[#323D35] text-[10px] text-stone-300 hover:border-brass-400 hover:text-brass-200 transition-colors">Paket Rp150rb</button>
+        <button type="button" data-prompt="Bedanya Engkak Ketan dan Lapis Legit" class="ai-chip shrink-0 px-2.5 py-1 border border-[#323D35] text-[10px] text-stone-300 hover:border-brass-400 hover:text-brass-200 transition-colors">Engkak vs Lapis Legit</button>
+      </div>
+
+      <form id="aiForm" class="p-3 bg-[#131714] border-t border-[#2A332C] flex items-center gap-2">
+        <input id="aiInput" type="text" autocomplete="off" placeholder="Tanya kuliner, tempat, atau budget..."
+          class="flex-1 px-3 py-2 bg-[#1B211D] border border-[#2F3A32] text-xs text-[#F4EFE4] placeholder:text-stone-500 focus:outline-none focus:border-brass-400" />
+        <button type="submit" aria-label="Kirim pertanyaan"
+          class="px-3.5 py-2 bg-[#F4EFE4] hover:bg-brass-200 text-botanic-950 text-xs font-semibold transition-colors shrink-0">
+          Kirim
+        </button>
+      </form>
+    </div>
+
+    <button id="aiToggleBtn" type="button" aria-label="Buka Asisten AI Kuliner"
+      class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#181D19] hover:bg-[#222924] border border-brass-400/60 text-[#F4EFE4] text-xs font-semibold tracking-wide shadow-xl transition-colors">
+      <i data-lucide="sparkles" class="w-4 h-4 text-brass-300"></i>
+      <span>Tanya AI Kuliner</span>
+    </button>
+  </div>
+
+  <!-- Quiet Toast -->
+  <div id="toast" class="fixed bottom-20 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-4 py-2.5 bg-stone-900 dark:bg-[#F4EFE4] text-stone-50 dark:text-botanic-950 text-xs font-medium shadow-xl">
+      <span id="toastText">Tersimpan</span>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

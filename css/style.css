@@ -1,0 +1,164 @@
+:root {
+  --bg-page: #151A16;
+  --bg-surface: #1B211D;
+  --bg-elevated: #222924;
+  --border-hairline: #2A332C;
+  --text-primary: #F4EFE4;
+  --text-muted: #A3ACA5;
+  --accent-brass: #C9A86C;
+}
+
+html:not(.dark) {
+  --bg-page: #EDE8DE;
+  --bg-surface: #E5DFD3;
+  --bg-elevated: #DCD4C6;
+  --border-hairline: rgba(120, 113, 108, 0.35);
+  --text-primary: #1E231F;
+  --text-muted: #57534E;
+  --accent-brass: #9C783C;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.smooth-img {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+/* ---- 3D Orbital Coverflow Stage ---- */
+.stage-3d-wrapper {
+  position: relative;
+  perspective: 1400px;
+  perspective-origin: 50% 48%;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.stage-3d-track {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  transform-style: preserve-3d;
+}
+
+@media (min-width: 640px) {
+  .stage-3d-track {
+    height: 470px;
+  }
+}
+
+.stage-3d-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(86vw, 660px);
+  aspect-ratio: 16 / 9;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease,
+    filter 0.55s ease;
+  will-change: transform, opacity;
+  cursor: pointer;
+}
+
+.stage-3d-card[data-offset="0"] {
+  z-index: 30;
+  opacity: 1;
+  filter: brightness(1);
+  box-shadow: 0 32px 72px -18px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(201, 168, 108, 0.38);
+}
+
+.stage-3d-card[data-offset="-1"],
+.stage-3d-card[data-offset="1"] {
+  z-index: 20;
+  opacity: 0.62;
+  filter: brightness(0.68) saturate(0.85);
+}
+
+.stage-3d-card[data-offset="-2"],
+.stage-3d-card[data-offset="2"] {
+  z-index: 10;
+  opacity: 0.25;
+  filter: brightness(0.45) saturate(0.7);
+}
+
+.stage-3d-card[data-offset="hidden"] {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage-3d-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(223, 202, 164, 0.16), transparent 58%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stage-3d-card[data-offset="0"]:hover .stage-3d-glare {
+  opacity: 1;
+}
+
+/* ---- Subtle 3D Tilt on Catalog & Quiz Frames ---- */
+.tilt-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+  will-change: transform;
+}
+
+.tilt-3d:hover {
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.55);
+}
+
+/* ---- 3D WebGL Canvas Containers ---- */
+#hero3dCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#crystal3dCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+#crystal3dCanvas:active {
+  cursor: grabbing;
+}
+
+/* Thin editorial scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(201, 168, 108, 0.32); }
+::-webkit-scrollbar-thumb:hover { background: rgba(201, 168, 108, 0.62); }
+
+/* Print Stylesheet for Competition-Grade PDF Export */
+@media print {
+  header, footer, #beranda, #peta-rasa, #kuis, #arsip, #catatan, .no-print, #hero3dCanvas {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+  }
+  #rencana {
+    border: none !important;
+    padding: 0 !important;
+  }
+}
